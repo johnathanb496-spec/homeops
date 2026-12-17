@@ -1,0 +1,30 @@
+---
+- name: Configure the homeops heartbeat
+  hosts: localhost
+  connection: local
+  become: true
+
+  tasks:
+    - name: Create the config folder, root only
+      ansible.builtin.file:
+        path: /etc/homeops
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Keep the ping URL file root only
+      ansible.builtin.file:
+        path: /etc/homeops/healthchecks.env
+        state: file
+        owner: root
+        group: root
+        mode: "0600"
+
+    - name: Install the heartbeat cron job
+      ansible.builtin.copy:
+        src: ../heartbeat/homeops-heartbeat
+        dest: /etc/cron.d/homeops-heartbeat
+        owner: root
+        group: root
+        mode: "0644"
